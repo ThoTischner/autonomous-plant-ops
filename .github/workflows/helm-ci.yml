@@ -72,6 +72,16 @@ jobs:
           kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.11.2/deploy/static/provider/kind/deploy.yaml
           kubectl -n ingress-nginx wait --for=condition=ready pod \
             --selector=app.kubernetes.io/component=controller --timeout=180s
+          # Pod readiness is not enough: the admission webhook can still refuse
+          # connections, which makes `helm install` fail on the Ingress. A
+          # server-side dry run goes through the webhook without creating anything.
+          for _ in $(seq 1 30); do
+            if kubectl create ingress webhook-probe --class=nginx \
+              --rule="probe.local/*=probe:80" --dry-run=server; then exit 0; fi
+            sleep 2
+          done
+          echo "::error::ingress-nginx admission webhook not reachable"
+          exit 1
 
       - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4.3.1
 
@@ -83,7 +93,7 @@ jobs:
             --set image.pullPolicy=Never \
             --set ollama.mode=external \
             --set ollama.external.host=http://ollama.invalid:11434 \
-            --wait --timeout 300s || true
+            --wait --timeout 300s
 
       - name: Smoke test
         run: bash scripts/k8s-smoke-test.sh default
