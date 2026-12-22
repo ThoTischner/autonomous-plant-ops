@@ -59,7 +59,10 @@ updates:
           - "version-update:semver-minor"
 
   # --- Helm chart: third-party images pinned in values.yaml (ollama) ---
-  - package-ecosystem: helm
+  # Uses the docker ecosystem on purpose: the helm updater skips scalar
+  # `image: repo:tag@sha256:...` pins and fails with "Expected content to
+  # change!", while the docker updater rewrites tag + digest together.
+  - package-ecosystem: docker
     directory: /helm/autonomous-plant-ops
     schedule: { interval: weekly }
     labels: [dependencies, helm]

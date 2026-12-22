@@ -101,7 +101,7 @@ ollama:
 
   inCluster:
     # -- Ollama image (only for `mode: in-cluster`). Pinned by version + digest; kept current by Dependabot and scanned weekly by Trivy.
-    image: ollama/ollama:0.40.11@sha256:dea72d1e22270fe095b68fdf756d2b489d615643c5a2eaebbc5f569181e322d8
+    image: ollama/ollama:0.40.25@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d
     # -- Image pull policy.
     pullPolicy: IfNotPresent
     # -- Service port.

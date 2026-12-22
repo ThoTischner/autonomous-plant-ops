@@ -9,7 +9,9 @@ name: Dependabot auto-merge
 # security report clears itself without manual intervention.
 #
 # Scope is deliberately narrow: only docker (base-image) branches are
-# auto-merged. pip/npm/actions PRs are left for human review. Direct pushes to
+# auto-merged. pip/npm/actions PRs are left for human review, and so are the
+# Ollama bumps in the chart (dependabot/docker/helm/*): that image is only
+# scanned after the merge, not on the PR. Direct pushes to
 # main by maintainers are unaffected (no branch protection is imposed).
 
 # workflow_run is safe here: no checkout, no untrusted code runs; all
@@ -29,7 +31,8 @@ jobs:
     if: >
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.actor.login == 'dependabot[bot]' &&
-      startsWith(github.event.workflow_run.head_branch, 'dependabot/docker/')
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/docker/') &&
+      !startsWith(github.event.workflow_run.head_branch, 'dependabot/docker/helm/')
     runs-on: ubuntu-latest
     steps:
       - name: Merge when all checks for the commit are green
